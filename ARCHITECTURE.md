@@ -204,7 +204,8 @@ See [Procedural macros](#procedural-macros) for how procedural macros are expand
 
 Each [Scarb] crate gets the same compiler plugins, in the same order, as [Scarb] would use.
 `cairo_project.toml` projects and detached files use a default plugin set.
-Proc-macro plugins are added when the proc-macro server reports the available macros, and removed when it restarts.
+The proc-macro plugin (`ProcMacroPlugin`) is added to the crates that use procedural macros
+when the proc-macro server reports the available macros, and removed when the server restarts.
 
 ### Threads and the event loop
 
@@ -225,17 +226,20 @@ The event loop runs on its own thread, not on the main thread of the process.
 This document calls it the event loop thread.
 It waits on several channels:
 LSP messages, project updates, proc-macro responses, analysis status, retries and a few others.
-Project updates are handled first, because they change the state the most.
+Project updates are handled first, because one update changes the crates and their configuration,
+and the analysis of every file depends on them.
 
 `State` holds everything the server knows, including the database, and belongs to the event loop thread.
 Other threads do not share it; they receive what they need on demand.
 
-Requests that only read the state are background requests: they run on thread pools.
+Requests that only read the state are background requests.
+They run on one of two thread pools: a general one, and a pool with one thread for formatting (see [Tasks](#tasks)).
 Each of them receives a `StateSnapshot` when it is scheduled:
 a read-only view of `State` with its own database clone (see [Cancellation](#cancellation)).
 The exception is `MetaState`, a little state behind a mutex, which background tasks can also change.
 
 Slow work that is not a request runs on controller threads.
+They are not part of the request pools: each controller starts a thread of its own.
 This pattern is used for project loading, diagnostics, proc-macro responses, analysis progress and code lenses:
 
 - A controller is a struct kept in `State`.
@@ -256,13 +260,10 @@ Every incoming message becomes a `Task`:
 | `Background` | worker pool       | `StateSnapshot` | Almost all LSP requests (hover, completion, ...).                                                                |
 | `Fmt`        | fmt pool          | `StateSnapshot` | Formatting, so it is never blocked by other requests.                                                            |
 
-After every `SyncMut` task that changed the database inputs or client config, the scheduler runs hooks which:
-
-1. may swap the database (see [Memory management](#memory-management)),
-2. refresh diagnostics,
-3. mark that analysis is in progress.
-
-Tasks do not need to schedule these themselves.
+After every `SyncMut` task that changed the database inputs or client config, the scheduler runs hooks.
+They do the work that has to follow every change of state,
+such as refreshing diagnostics or deciding whether to swap the database (see [Memory management](#memory-management)).
+The hooks are registered with `on_sync_mut_task` in `src/lib.rs`.
 
 ## Module breakdown
 
