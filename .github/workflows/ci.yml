@@ -22,7 +22,7 @@ jobs:
         with:
           toolchain: stable
       - uses: Swatinem/rust-cache@v2.9.3
-      - uses: taiki-e/install-action@v2.88.0
+      - uses: taiki-e/install-action@v2.90.11
         with:
           tool: nextest@0.9.150
       - name: nextest archive
@@ -53,7 +53,7 @@ jobs:
       - uses: foundry-rs/setup-snfoundry@v6.0.0
         with:
           starknet-foundry-version: nightly-2026-04-06
-      - uses: taiki-e/install-action@v2.88.0
+      - uses: taiki-e/install-action@v2.90.11
         with:
           tool: nextest@0.9.150
       - uses: actions/download-artifact@v8.0.2
