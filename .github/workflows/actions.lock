@@ -9,9 +9,9 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'dtolnay/rust-toolchain@master'
         - 'foundry-rs/setup-snfoundry@v6.0.0'
-        - 'slackapi/slack-github-action@v4.0.0'
+        - 'slackapi/slack-github-action@v4.1.0'
         - 'software-mansion/setup-scarb@v1.6.2'
-        - 'taiki-e/install-action@v2.88.0'
+        - 'taiki-e/install-action@v2.90.11'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/download-artifact@v8.0.2'
@@ -20,7 +20,7 @@ workflows:
         - 'foundry-rs/setup-snfoundry@v6.0.0'
         - 'software-mansion/setup-scarb@v1.6.2'
         - 'swatinem/rust-cache@v2.9.3'
-        - 'taiki-e/install-action@v2.88.0'
+        - 'taiki-e/install-action@v2.90.11'
     '.github/workflows/notify-pending-reviews.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/scarb-nightly-check.yml':
@@ -29,9 +29,9 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'dtolnay/rust-toolchain@master'
         - 'foundry-rs/setup-snfoundry@v6.0.0'
-        - 'slackapi/slack-github-action@v4.0.0'
+        - 'slackapi/slack-github-action@v4.1.0'
         - 'software-mansion/setup-scarb@v1.6.2'
-        - 'taiki-e/install-action@v2.88.0'
+        - 'taiki-e/install-action@v2.90.11'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/website-deploy.yml':
@@ -95,9 +95,9 @@ dependencies:
         repo_id: 681107547
         uses:
             - 'software-mansion/setup-universal-sierra-compiler@v1'
-    'slackapi/slack-github-action@v4.0.0':
-        ref: 'v4.0.0'
-        commit: 'sha1-dcb1066f776dd043e64d0e8ba94ca15cc7e1875d'
+    'slackapi/slack-github-action@v4.1.0':
+        ref: 'v4.1.0'
+        commit: 'sha1-0bc3581177d9a0f8d555e07689384b376528e8fa'
         owner_id: 6962987
         repo_id: 306439799
     'software-mansion/setup-scarb@v1.6.2':
@@ -115,8 +115,8 @@ dependencies:
         commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         owner_id: 580492
         repo_id: 298565987
-    'taiki-e/install-action@v2.88.0':
-        ref: 'v2.88.0'
-        commit: 'sha1-86f7a0ffb25f40114606501a311ebcfaf882ea32'
+    'taiki-e/install-action@v2.90.11':
+        ref: 'v2.90.11'
+        commit: 'sha1-073e1fd0bc889c9aee68dbaaa927cde1b5653a83'
         owner_id: 43724913
         repo_id: 442947557
