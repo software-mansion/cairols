@@ -75,7 +75,6 @@ cairo-ls
 scarb-maintainers
 starknet-foundry
 pathfinder
-starknet-sdks
 '
 
 REPOS="${REPOS:-$DEFAULT_REPOS}"
@@ -141,6 +140,8 @@ query($owner: String!, $name: String!, $prFetchLimit: Int!) {
         isDraft
         additions
         deletions
+        author { __typename login }
+        authorAssociation
         reviewRequests(first: 20) {
           nodes {
             requestedReviewer {
@@ -169,6 +170,7 @@ query($owner: String!, $name: String!, $prFetchLimit: Int!) {
 '
 
 # Per-repo row transform: one object per (reviewer, PR) pair. Drafts are dropped.
+# shellcheck disable=SC2016  # Dollar-prefixed names are jq variables.
 ROW_FILTER='
   if .errors then error("GitHub API error for \($repo): \(.errors | tostring)") else . end
   | ($ignore_teams | split("[,[:space:]]+"; "") | map(select(length > 0))) as $ignore
@@ -176,14 +178,17 @@ ROW_FILTER='
       .data.repository.pullRequests.nodes[]
       | select(.isDraft | not)
       | . as $pr
+      | ($pr.author.__typename == "Bot" and ($pr.author.login | IN("dependabot", "dependabot[bot]"))) as $dependabot
       | ($pr.reviewRequests.nodes
-          | map(.requestedReviewer | (.login // .slug))
-          | map(select(. != null and (. as $r | $ignore | index($r) | not)))) as $pending
+          | map(.requestedReviewer)
+          | map(select((.login // .slug) as $name
+              | $name != null and ($ignore | index($name) | not)))) as $pending
       | $pending[]
-      | . as $reviewer
+      | .__typename as $reviewer_type
+      | (.login // .slug) as $reviewer
       | (
           $pr.timelineItems.nodes
-          | map(select(.requestedReviewer != null
+          | map(select(.requestedReviewer.__typename == $reviewer_type
               and (.requestedReviewer.login // .requestedReviewer.slug) == $reviewer))
           | map(.createdAt | fromdateiso8601)
           | max
@@ -191,12 +196,23 @@ ROW_FILTER='
       | {
           repo: $repo,
           reviewer: $reviewer,
+          reviewer_type: $reviewer_type,
           title: $pr.title,
           url: $pr.url,
           number: $pr.number,
           waiting_s: (if $ts then ((now - $ts) | floor) else null end),
           additions: $pr.additions,
-          deletions: $pr.deletions
+          deletions: $pr.deletions,
+          author: $pr.author.login,
+          category: (
+            if $dependabot then
+              "dependabot"
+            elif $pr.author.__typename == "User" and ($pr.authorAssociation | IN("OWNER", "MEMBER", "COLLABORATOR")) then
+              "internal"
+            else
+              "external"
+            end
+          )
         }
     ]
 '
