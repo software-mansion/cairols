@@ -14,7 +14,9 @@ use cairo_lang_semantic::lsp_helpers::LspHelpers;
 use cairo_lang_semantic::resolve::{ResolvedConcreteItem, ResolvedGenericItem};
 use cairo_lang_semantic::{ConcreteTypeId, TypeLongId};
 use cairo_lang_syntax::node::TypedSyntaxNode;
-use cairo_lang_syntax::node::ast::{ItemImpl, ItemImplAlias, ItemTypeAlias, PathSegment};
+use cairo_lang_syntax::node::ast::{
+    GenericParamImplNamed, ItemImpl, ItemImplAlias, ItemTypeAlias, PathSegment,
+};
 use cairo_lang_syntax::node::kind::SyntaxKind;
 use cairo_lang_utils::OptionFrom;
 use cairo_lang_utils::ordered_hash_map::OrderedHashMap;
@@ -86,6 +88,7 @@ pub fn importable_path_suffix_completions<'db>(
 ///   traits/impls whose path matches the typed prefix.
 ///
 /// On the aliased path of an impl alias, only impls and the modules leading to them are proposed.
+/// On the trait path of an impl bound, only traits and the modules leading to them are proposed.
 pub fn path_suffix_completions<'db>(
     db: &'db AnalysisDatabase,
     ctx: &'db AnalysisContext<'db>,
@@ -98,6 +101,7 @@ pub fn path_suffix_completions<'db>(
     };
     let impl_alias = impl_alias_at_path(db, ctx);
     let is_on_type_clause = is_on_type_clause_path(db, ctx);
+    let is_on_trait_bound = is_on_trait_bound_path(db, ctx);
     let Some((typed_segments, last_typed_segment)) =
         resolve_typed_segments(db, ctx, impl_alias.is_some() || is_on_type_clause)
     else {
@@ -111,6 +115,7 @@ pub fn path_suffix_completions<'db>(
             impl_alias.as_ref().is_none_or(|alias| is_allowed_in_impl_alias(db, importable, alias))
         })
         .filter(|(importable, _)| !is_on_type_clause || is_allowed_in_type_clause(importable))
+        .filter(|(importable, _)| !is_on_trait_bound || is_allowed_in_trait_bound(importable))
         .filter_map(|(importable, path_str)| {
             ImportableCompletionItem::get_completion_item_for_importable(
                 db,
@@ -325,6 +330,33 @@ fn is_allowed_in_type_clause(importable: &ImportableId) -> bool {
             | ImportableId::Enum(_)
             | ImportableId::ExternType(_)
             | ImportableId::TypeAlias(_)
+    )
+}
+
+/// Returns `true` if the cursor is on the trait path of an impl bound, e.g. `+<caret>`,
+/// `impl I: <caret>` or `-<caret>`. Generic args of the bound (e.g. `+Drop<<caret>>`) are not
+/// matched, as they take types.
+pub fn is_on_trait_bound_path<'db>(db: &'db AnalysisDatabase, ctx: &AnalysisContext<'db>) -> bool {
+    // With nothing typed yet, the cursor is on the bound's `+`, `:` or `-`.
+    let node = ctx.node.ancestor_of_kind(db, SyntaxKind::ExprPath).unwrap_or(ctx.node);
+
+    let Some(parent) = node.parent(db) else { return false };
+    match parent.kind(db) {
+        SyntaxKind::GenericParamImplAnonymous | SyntaxKind::GenericParamNegativeImpl => true,
+        SyntaxKind::GenericParamImplNamed => {
+            let param = GenericParamImplNamed::from_syntax_node(db, parent);
+            node == param.trait_path(db).as_syntax_node()
+                || node == param.colon(db).as_syntax_node()
+        }
+        _ => false,
+    }
+}
+
+/// Returns `true` if `importable` is a trait or a module/crate leading to one.
+fn is_allowed_in_trait_bound(importable: &ImportableId) -> bool {
+    matches!(
+        importable,
+        ImportableId::Submodule(_) | ImportableId::Crate(_) | ImportableId::Trait(_)
     )
 }
 
