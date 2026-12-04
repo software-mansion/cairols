@@ -230,7 +230,8 @@ for repo in $REPOS; do
     fi
     rows=$(jq --arg repo "$repo" --arg ignore_teams "$IGNORE_TEAMS" \
         "$ROW_FILTER" <<<"$resp")
-    ALL_ROWS=$(jq -n --argjson a "$ALL_ROWS" --argjson b "$rows" '$a + $b')
+    # Pass JSON on stdin: a single argument is capped at 128 KiB on Linux.
+    ALL_ROWS=$(jq -s 'add' <<<"$ALL_ROWS $rows")
 done
 
 # Sort by reviewer asc, then waiting time desc (-1 guards against null).
@@ -244,7 +245,7 @@ PAYLOAD=$(jq -f "$SCRIPT_DIR/notify_pending_reviews_payload.jq" <<<"$ROWS_JSON")
 if [ -n "$SLACK_WEBHOOK_URL" ]; then
     RESP=$(curl -sS --max-time 30 -w $'\n%{http_code}' -X POST \
         -H 'Content-Type: application/json' \
-        --data "$PAYLOAD" "$SLACK_WEBHOOK_URL")
+        --data-binary @- "$SLACK_WEBHOOK_URL" <<<"$PAYLOAD")
     HTTP_CODE=${RESP##*$'\n'}
     BODY=${RESP%$'\n'*}
     if [ "$HTTP_CODE" = "200" ]; then
