@@ -112,50 +112,10 @@ fn type_bound() {
     """]
 
     [[completions]]
-    completion_label = "DebugImpl"
-    completion_label_path = "(use core::fmt::into_felt252_based::DebugImpl)"
-    text_edits = ["""
-    use core::fmt::into_felt252_based::DebugImpl;
-
-    """]
-
-    [[completions]]
-    completion_label = "DeploymentParams"
-    completion_label_path = "(use starknet::deployment::DeploymentParams)"
-    text_edits = ["""
-    use starknet::deployment::DeploymentParams;
-
-    """]
-
-    [[completions]]
     completion_label = "DerefMut"
     completion_label_path = "(use core::ops::DerefMut)"
     text_edits = ["""
     use core::ops::DerefMut;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructFailureGuarantee"
-    completion_label_path = "(use core::circuit::DestructFailureGuarantee)"
-    text_edits = ["""
-    use core::circuit::DestructFailureGuarantee;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructOption"
-    completion_label_path = "(use core::option::DestructOption)"
-    text_edits = ["""
-    use core::option::DestructOption;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructWith"
-    completion_label_path = "(use core::internal::DestructWith)"
-    text_edits = ["""
-    use core::internal::DestructWith;
 
     """]
 
@@ -196,22 +156,6 @@ fn type_bound() {
     completion_label_path = "(use core::internal::bounded_int::DivRemHelper)"
     text_edits = ["""
     use core::internal::bounded_int::DivRemHelper;
-
-    """]
-
-    [[completions]]
-    completion_label = "Done"
-    completion_label_path = "(use core::circuit::AddInputResult::Done)"
-    text_edits = ["""
-    use core::circuit::AddInputResult::Done;
-
-    """]
-
-    [[completions]]
-    completion_label = "DropWith"
-    completion_label_path = "(use core::internal::DropWith)"
-    text_edits = ["""
-    use core::internal::DropWith;
 
     """]
     "#);
@@ -254,50 +198,10 @@ fn negative_type_bound() {
     """]
 
     [[completions]]
-    completion_label = "DebugImpl"
-    completion_label_path = "(use core::fmt::into_felt252_based::DebugImpl)"
-    text_edits = ["""
-    use core::fmt::into_felt252_based::DebugImpl;
-
-    """]
-
-    [[completions]]
-    completion_label = "DeploymentParams"
-    completion_label_path = "(use starknet::deployment::DeploymentParams)"
-    text_edits = ["""
-    use starknet::deployment::DeploymentParams;
-
-    """]
-
-    [[completions]]
     completion_label = "DerefMut"
     completion_label_path = "(use core::ops::DerefMut)"
     text_edits = ["""
     use core::ops::DerefMut;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructFailureGuarantee"
-    completion_label_path = "(use core::circuit::DestructFailureGuarantee)"
-    text_edits = ["""
-    use core::circuit::DestructFailureGuarantee;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructOption"
-    completion_label_path = "(use core::option::DestructOption)"
-    text_edits = ["""
-    use core::option::DestructOption;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructWith"
-    completion_label_path = "(use core::internal::DestructWith)"
-    text_edits = ["""
-    use core::internal::DestructWith;
 
     """]
 
@@ -338,22 +242,6 @@ fn negative_type_bound() {
     completion_label_path = "(use core::internal::bounded_int::DivRemHelper)"
     text_edits = ["""
     use core::internal::bounded_int::DivRemHelper;
-
-    """]
-
-    [[completions]]
-    completion_label = "Done"
-    completion_label_path = "(use core::circuit::AddInputResult::Done)"
-    text_edits = ["""
-    use core::circuit::AddInputResult::Done;
-
-    """]
-
-    [[completions]]
-    completion_label = "DropWith"
-    completion_label_path = "(use core::internal::DropWith)"
-    text_edits = ["""
-    use core::internal::DropWith;
 
     """]
     "#);
@@ -395,50 +283,10 @@ fn impl_bound() {
     """]
 
     [[completions]]
-    completion_label = "DebugImpl"
-    completion_label_path = "(use core::fmt::into_felt252_based::DebugImpl)"
-    text_edits = ["""
-    use core::fmt::into_felt252_based::DebugImpl;
-
-    """]
-
-    [[completions]]
-    completion_label = "DeploymentParams"
-    completion_label_path = "(use starknet::deployment::DeploymentParams)"
-    text_edits = ["""
-    use starknet::deployment::DeploymentParams;
-
-    """]
-
-    [[completions]]
     completion_label = "DerefMut"
     completion_label_path = "(use core::ops::DerefMut)"
     text_edits = ["""
     use core::ops::DerefMut;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructFailureGuarantee"
-    completion_label_path = "(use core::circuit::DestructFailureGuarantee)"
-    text_edits = ["""
-    use core::circuit::DestructFailureGuarantee;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructOption"
-    completion_label_path = "(use core::option::DestructOption)"
-    text_edits = ["""
-    use core::option::DestructOption;
-
-    """]
-
-    [[completions]]
-    completion_label = "DestructWith"
-    completion_label_path = "(use core::internal::DestructWith)"
-    text_edits = ["""
-    use core::internal::DestructWith;
 
     """]
 
@@ -481,20 +329,162 @@ fn impl_bound() {
     use core::internal::bounded_int::DivRemHelper;
 
     """]
+    "#);
+}
+
+#[test]
+fn named_impl_bound() {
+    test_transform_plain!(Completion, completion_fixture(), r#"
+    fn foo<T, impl I: D<caret>>() {}
+    "#, @r#"
+    caret = """
+    fn foo<T, impl I: D<caret>>() {}
+    """
 
     [[completions]]
-    completion_label = "Done"
-    completion_label_path = "(use core::circuit::AddInputResult::Done)"
+    completion_label = "Default"
+
+    [[completions]]
+    completion_label = "Deref"
+
+    [[completions]]
+    completion_label = "Destruct"
+
+    [[completions]]
+    completion_label = "Div"
+
+    [[completions]]
+    completion_label = "DivRem"
+
+    [[completions]]
+    completion_label = "Drop"
+
+    [[completions]]
+    completion_label = "Debug"
+    completion_label_path = "(use core::fmt::Debug)"
     text_edits = ["""
-    use core::circuit::AddInputResult::Done;
+    use core::fmt::Debug;
 
     """]
 
     [[completions]]
-    completion_label = "DropWith"
-    completion_label_path = "(use core::internal::DropWith)"
+    completion_label = "DerefMut"
+    completion_label_path = "(use core::ops::DerefMut)"
     text_edits = ["""
-    use core::internal::DropWith;
+    use core::ops::DerefMut;
+
+    """]
+
+    [[completions]]
+    completion_label = "Display"
+    completion_label_path = "(use core::fmt::Display)"
+    text_edits = ["""
+    use core::fmt::Display;
+
+    """]
+
+    [[completions]]
+    completion_label = "DivAssign"
+    completion_label_path = "(use core::ops::DivAssign)"
+    text_edits = ["""
+    use core::ops::DivAssign;
+
+    """]
+
+    [[completions]]
+    completion_label = "DivEq"
+    completion_label_path = "(use core::traits::DivEq)"
+    text_edits = ["""
+    use core::traits::DivEq;
+
+    """]
+
+    [[completions]]
+    completion_label = "DivRem"
+    completion_label_path = "(use core::num::traits::DivRem)"
+    text_edits = ["""
+    use core::num::traits::DivRem;
+
+    """]
+
+    [[completions]]
+    completion_label = "DivRemHelper"
+    completion_label_path = "(use core::internal::bounded_int::DivRemHelper)"
+    text_edits = ["""
+    use core::internal::bounded_int::DivRemHelper;
+
+    """]
+    "#);
+}
+
+#[test]
+fn type_bound_generic_arg() {
+    test_transform_plain!(Completion, completion_fixture(), r#"
+    fn foo<T, +Drop<Fel<caret>>>() {}
+    "#, @r#"
+    caret = """
+    fn foo<T, +Drop<Fel<caret>>>() {}
+    """
+
+    [[completions]]
+    completion_label = "Felt252DictTrait"
+
+    [[completions]]
+    completion_label = "Felt252DictValue"
+
+    [[completions]]
+    completion_label = "False"
+    completion_label_path = "(use bool::False)"
+    text_edits = ["""
+    use bool::False;
+
+    """]
+
+    [[completions]]
+    completion_label = "Felt252Dict"
+    completion_label_path = "(use core::dict::Felt252Dict)"
+    text_edits = ["""
+    use core::dict::Felt252Dict;
+
+    """]
+
+    [[completions]]
+    completion_label = "Felt252DictEntry"
+    completion_label_path = "(use core::dict::Felt252DictEntry)"
+    text_edits = ["""
+    use core::dict::Felt252DictEntry;
+
+    """]
+
+    [[completions]]
+    completion_label = "Felt252DictEntryTrait"
+    completion_label_path = "(use core::dict::Felt252DictEntryTrait)"
+    text_edits = ["""
+    use core::dict::Felt252DictEntryTrait;
+
+    """]
+
+    [[completions]]
+    completion_label = "Felt252TryIntoClassHash"
+    completion_label_path = "(use starknet::class_hash::Felt252TryIntoClassHash)"
+    text_edits = ["""
+    use starknet::class_hash::Felt252TryIntoClassHash;
+
+    """]
+
+    [[completions]]
+    completion_label = "Felt252TryIntoContractAddress"
+    completion_label_path = "(use starknet::contract_address::Felt252TryIntoContractAddress)"
+    text_edits = ["""
+    use starknet::contract_address::Felt252TryIntoContractAddress;
+
+    """]
+
+    [[completions]]
+    completion_label = "Felt252TryIntoEthAddress"
+    completion_label_path = "(use starknet::eth_address::Felt252TryIntoEthAddress)"
+    text_edits = ["""
+    use starknet::eth_address::Felt252TryIntoEthAddress;
 
     """]
     "#);
@@ -517,14 +507,6 @@ fn type_bound_user_trait() {
     completion_label = "BoxTrait"
 
     [[completions]]
-    completion_label = "ResultTraitImpl"
-    completion_label_path = "(use core::result::ResultTraitImpl)"
-    text_edits = ["""
-    use core::result::ResultTraitImpl;
-
-    """]
-
-    [[completions]]
     completion_label = "TrimMaxHelper"
     completion_label_path = "(use core::internal::bounded_int::TrimMaxHelper)"
     text_edits = ["""
@@ -537,14 +519,6 @@ fn type_bound_user_trait() {
     completion_label_path = "(use core::internal::bounded_int::TrimMinHelper)"
     text_edits = ["""
     use core::internal::bounded_int::TrimMinHelper;
-
-    """]
-
-    [[completions]]
-    completion_label = "True"
-    completion_label_path = "(use bool::True)"
-    text_edits = ["""
-    use bool::True;
 
     """]
 
