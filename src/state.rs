@@ -73,7 +73,7 @@ impl State {
 
     pub fn snapshot(&self) -> StateSnapshot {
         StateSnapshot {
-            db: self.db.clone(),
+            db: DbSnapshot(self.db.clone()),
             scarb_toolchain: self.scarb_toolchain.clone(),
             config: self.config.snapshot(),
             client_capabilities: self.client_capabilities.snapshot(),
@@ -107,7 +107,7 @@ pub type MetaState = Arc<Mutex<MetaStateInner>>;
 /// Readonly snapshot of Language server state.
 #[derive(Clone)]
 pub struct StateSnapshot {
-    pub db: AnalysisDatabase,
+    pub db: DbSnapshot,
     pub scarb_toolchain: ScarbToolchain,
     pub config: Snapshot<Config>,
     pub client_capabilities: Snapshot<ClientCapabilities>,
@@ -116,6 +116,25 @@ pub struct StateSnapshot {
 }
 
 impl std::panic::UnwindSafe for StateSnapshot {}
+
+/// Readonly snapshot of the [`AnalysisDatabase`].
+///
+/// Writing to the database blocks until all other handles to it are dropped,
+/// so mutating the database through a snapshot would hang.
+/// This type only gives shared access to the database to prevent that.
+///
+/// Unlike [`Snapshot`], it owns its own database handle instead of sharing one through an [`Arc`],
+/// because the database is [`Send`] but not [`Sync`].
+#[derive(Clone)]
+pub struct DbSnapshot(AnalysisDatabase);
+
+impl Deref for DbSnapshot {
+    type Target = AnalysisDatabase;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
 
 /// Represents owned value that can be mutated.
 /// Allows creating snapshot from self.
