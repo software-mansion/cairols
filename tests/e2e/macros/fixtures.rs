@@ -7,6 +7,7 @@ use crate::support::fixture::{Fixture, fixture};
 pub struct ProjectWithCustomMacros;
 pub struct ProjectWithMultipleCrates;
 pub struct ProjectWithSnforgeUnitTest;
+pub struct ProjectWithSnforgeUnitTestAndUserDefinedInlineMacros;
 pub struct ProjectWithSnforgeIntegrationTest;
 pub struct ProjectWithCairoProjectToml;
 pub struct ProjectWithCustomMacrosV2;
@@ -156,6 +157,27 @@ impl MacroTest for ProjectWithSnforgeUnitTest {
 
                 [dev-dependencies]
                 assert_macros = "2.10.0"
+                snforge_std = "0.60.0"
+                snforge_scarb_plugin = "0.60.0"
+            "#),
+        }
+    }
+}
+
+impl MacroTest for ProjectWithSnforgeUnitTestAndUserDefinedInlineMacros {
+    fn fixture() -> Fixture {
+        fixture! {
+            "test_package/Scarb.toml" => indoc!(r#"
+                [package]
+                name = "test_package"
+                version = "0.1.0"
+                edition = "2025_12"
+                experimental-features = ["user_defined_inline_macros"]
+
+                [tool.scarb]
+                allow-prebuilt-plugins = ["snforge_scarb_plugin"]
+
+                [dev-dependencies]
                 snforge_std = "0.60.0"
                 snforge_scarb_plugin = "0.60.0"
             "#),
