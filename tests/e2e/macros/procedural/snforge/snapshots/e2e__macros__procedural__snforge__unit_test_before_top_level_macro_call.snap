@@ -1,0 +1,42 @@
+---
+source: tests/e2e/macros/procedural/snforge/mod.rs
+description: "// → test_package/Scarb.toml\n[package]\nname = \"test_package\"\nversion = \"0.1.0\"\nedition = \"2025_12\"\nexperimental-features = [\"user_defined_inline_macros\"]\n\n[tool.scarb]\nallow-prebuilt-plugins = [\"snforge_scarb_plugin\"]\n\n[dev-dependencies]\nsnforge_std = \"0.60.0\"\nsnforge_scarb_plugin = \"0.60.0\"\n\n// → test_package/src/lib.cairo\npub macro inc {\n    ($x:expr) => { $x + 1 };\n}\n\n#[test]\nfn test() {\n    inc!(0);\n}\n\ncrate::inc!(2);"
+expression: report
+---
+[[expansions]]
+analyzed_lines = """
+#[test]<caret>
+"""
+generated_code = """
+#[implicit_precedence(
+    core::pedersen::Pedersen,
+    core::RangeCheck,
+    core::integer::Bitwise,
+    core::ec::EcOp,
+    core::poseidon::Poseidon,
+    core::SegmentArena,
+    core::circuit::RangeCheck96,
+    core::circuit::AddMod,
+    core::circuit::MulMod,
+    core::gas::GasBuiltin,
+    System,
+)]
+#[snforge_internal_test_executable]
+fn test__snforge_internal_test_generated(mut _data: Span<felt252>) -> Span<felt252> {
+    core::internal::require_implicit::<System>();
+    core::internal::revoke_ap_tracking();
+    core::option::OptionTraitImpl::expect(core::gas::withdraw_gas(), 'Out of gas');
+    core::option::OptionTraitImpl::expect(
+        core::gas::withdraw_gas_all(core::gas::get_builtin_costs()), 'Out of gas',
+    );
+    test();
+    let mut arr = ArrayTrait::new();
+    core::array::ArrayTrait::span(@arr)
+}
+fn test() {
+    if snforge_std::_internals::is_config_run() {
+        return;
+    }
+    0 + 1;
+}
+"""

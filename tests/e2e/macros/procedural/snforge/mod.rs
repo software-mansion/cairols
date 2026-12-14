@@ -1,7 +1,10 @@
 use indoc::indoc;
 
 use crate::macros::{
-    fixtures::{ProjectWithSnforgeIntegrationTest, ProjectWithSnforgeUnitTest},
+    fixtures::{
+        ProjectWithSnforgeIntegrationTest, ProjectWithSnforgeUnitTest,
+        ProjectWithSnforgeUnitTestAndUserDefinedInlineMacros,
+    },
     test_macro_expansion_and_diagnostics,
 };
 
@@ -75,6 +78,50 @@ fn integration_test_with_fork_and_fuzzer() {
                 fn test_nothing(x: felt252) {
                     <caret>assert(x == x, 'Who knows');
                 }
+            "#)
+        }
+    );
+}
+
+#[test]
+fn unit_test_after_top_level_macro_call() {
+    test_macro_expansion_and_diagnostics!(
+        project = ProjectWithSnforgeUnitTestAndUserDefinedInlineMacros,
+        cwd = "test_package",
+        files {
+            "test_package/src/lib.cairo" => indoc!(r#"
+                pub macro inc {
+                    ($x:expr) => { $x + 1 };
+                }
+
+                crate::inc!(2);
+
+                #[test]<caret>
+                fn test() {
+                    inc!(0);
+                }
+            "#)
+        }
+    );
+}
+
+#[test]
+fn unit_test_before_top_level_macro_call() {
+    test_macro_expansion_and_diagnostics!(
+        project = ProjectWithSnforgeUnitTestAndUserDefinedInlineMacros,
+        cwd = "test_package",
+        files {
+            "test_package/src/lib.cairo" => indoc!(r#"
+                pub macro inc {
+                    ($x:expr) => { $x + 1 };
+                }
+
+                #[test]<caret>
+                fn test() {
+                    inc!(0);
+                }
+
+                crate::inc!(2);
             "#)
         }
     );
