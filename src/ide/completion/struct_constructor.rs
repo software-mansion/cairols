@@ -8,6 +8,7 @@ use cairo_lang_semantic::items::structure::StructSemantic;
 use cairo_lang_semantic::lookup_item::LookupItemEx;
 use cairo_lang_semantic::lsp_helpers::LspHelpers;
 use cairo_lang_syntax::node::ast::ExprStructCtorCall;
+use cairo_lang_syntax::node::kind::SyntaxKind;
 use cairo_lang_syntax::node::{TypedSyntaxNode, ast};
 use lsp_types::{CompletionItem, CompletionItemKind, CompletionItemLabelDetails};
 
@@ -34,7 +35,13 @@ fn struct_constructor_completions_ex<'db>(
     ctx: &AnalysisContext<'db>,
     cursor: TextPosition,
 ) -> Option<Vec<CompletionItemOrderable>> {
-    let constructor = ctx.node.ancestor_of_type::<ExprStructCtorCall>(db)?;
+    // Member names are only valid in member name position. When the cursor is inside a member's
+    // value, e.g. `MyStruct { a: <caret> }`, it is in a regular expression, which other
+    // completion providers handle.
+    let constructor = ctx
+        .node
+        .ancestor_of_kinds(db, &[SyntaxKind::ExprStructCtorCall, SyntaxKind::StructArgExpr])
+        .and_then(|node| ExprStructCtorCall::cast(db, node))?;
     let module_id = ctx.module_id;
     let lookup_item_id = ctx.lookup_item_id?;
     let function_id = lookup_item_id.function_with_body()?;

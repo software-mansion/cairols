@@ -847,3 +847,162 @@ fn constructor_member_partially_typed_before_existing_text_with_macro() {
     completion_label_type_info = "felt252"
     "#);
 }
+
+#[test]
+fn constructor_member_value() {
+    test_transform_plain!(Completion, completion_fixture(), "
+    struct Foo {
+        a: felt252,
+    }
+
+    struct Bar {
+        foo: Foo,
+        other_field: felt252,
+    }
+
+    fn f() {
+        let other_local = Foo { a: 1 };
+        let b = Bar { foo: other_<caret> };
+    }
+    ",@r#"
+    caret = """
+        let b = Bar { foo: other_<caret> };
+    """
+
+    [[completions]]
+    completion_label = "other_local"
+    completion_label_type_info = "Foo"
+
+    [[completions]]
+    completion_label = "ConstZero"
+    completion_label_path = "(use core::circuit::ConstZero)"
+    text_edits = ["""
+    use core::circuit::ConstZero;
+
+    """]
+
+    [[completions]]
+    completion_label = "iter"
+    completion_label_path = "(use core::iter)"
+    text_edits = ["""
+    use core::iter;
+
+    """]
+
+    [[completions]]
+    completion_label = "one"
+    completion_label_path = "(use core::num::traits::one)"
+    text_edits = ["""
+    use core::num::traits::one;
+
+    """]
+    "#);
+}
+
+#[test]
+fn constructor_member_value_block() {
+    test_transform_plain!(Completion, completion_fixture(), "
+    struct Foo {
+        a: felt252,
+    }
+
+    struct Bar {
+        foo: Foo,
+        other_field: felt252,
+    }
+
+    fn f() {
+        let other_local = Foo { a: 1 };
+        let b = Bar {
+            foo: {
+                other_<caret>
+            }
+        };
+    }
+    ",@r#"
+    caret = """
+                other_<caret>
+    """
+
+    [[completions]]
+    completion_label = "other_local"
+    completion_label_type_info = "Foo"
+
+    [[completions]]
+    completion_label = "ConstZero"
+    completion_label_path = "(use core::circuit::ConstZero)"
+    text_edits = ["""
+    use core::circuit::ConstZero;
+
+    """]
+
+    [[completions]]
+    completion_label = "iter"
+    completion_label_path = "(use core::iter)"
+    text_edits = ["""
+    use core::iter;
+
+    """]
+
+    [[completions]]
+    completion_label = "one"
+    completion_label_path = "(use core::num::traits::one)"
+    text_edits = ["""
+    use core::num::traits::one;
+
+    """]
+    "#);
+}
+
+#[test]
+fn constructor_member_in_nested_constructor() {
+    test_transform_plain!(Completion, completion_fixture(), "
+    struct Foo {
+        a: felt252,
+        b: felt252,
+    }
+
+    struct Bar {
+        foo: Foo,
+        other_field: felt252,
+    }
+
+    fn f() {
+        let b = Bar { foo: Foo { a: 1, <caret> } };
+    }
+    ",@r#"
+    caret = """
+        let b = Bar { foo: Foo { a: 1, <caret> } };
+    """
+
+    [[completions]]
+    completion_label = "b"
+    completion_label_type_info = "felt252"
+    "#);
+}
+
+#[test]
+fn constructor_member_after_member_with_value() {
+    test_transform_plain!(Completion, completion_fixture(), "
+    struct Foo {
+        a: felt252,
+    }
+
+    struct Bar {
+        foo: Foo,
+        other_field: felt252,
+    }
+
+    fn f() {
+        let b = Bar { foo: Foo { a: 1 }, other_<caret> };
+    }
+    ",@r#"
+    caret = """
+        let b = Bar { foo: Foo { a: 1 }, other_<caret> };
+    """
+
+    [[completions]]
+    completion_label = "other_field"
+    completion_label_type_info = "felt252"
+    "#);
+}
