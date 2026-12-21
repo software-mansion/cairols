@@ -248,7 +248,7 @@ fn kw_if() {
     Begins a conditional branch.
     ### Example
     ```cairo
-    fn sign(x: felt252) -> felt252 {
+    fn sign(x: i32) -> i32 {
         if x == 0 {
            0
         } else {
