@@ -102,9 +102,11 @@ pub fn path_suffix_completions<'db>(
     let impl_alias = impl_alias_at_path(db, ctx);
     let is_on_type_clause = is_on_type_clause_path(db, ctx);
     let is_on_trait_bound = is_on_trait_bound_path(db, ctx);
-    let Some((typed_segments, last_typed_segment)) =
-        resolve_typed_segments(db, ctx, impl_alias.is_some() || is_on_type_clause)
-    else {
+    let Some((typed_segments, last_typed_segment)) = resolve_typed_segments(
+        db,
+        ctx,
+        impl_alias.is_some() || is_on_type_clause || is_on_trait_bound,
+    ) else {
         return Default::default();
     };
     let current_crate = ctx.module_id.owning_crate(db);
