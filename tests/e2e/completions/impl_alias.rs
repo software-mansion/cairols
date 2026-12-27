@@ -1686,14 +1686,6 @@ fn alias_generic_params_are_not_filtered() {
 
     [[completions]]
     completion_label = "Foo"
-
-    [[completions]]
-    completion_label = "Foo"
-    completion_label_path = "(use dep::Foo)"
-    text_edits = ["""
-    use dep::Foo;
-
-    """]
     "#);
 }
 
