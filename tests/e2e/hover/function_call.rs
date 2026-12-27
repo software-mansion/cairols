@@ -34,7 +34,7 @@ fn generic_function_call() {
 
     T = felt252
     +Copy<T> = core::felt252Copy
-    impl One: core::num::traits::One<T> = core::felt_252::Felt252One
+    impl One: One<T> = core::felt_252::Felt252One
 
 
     ```
@@ -76,7 +76,7 @@ fn generic_function_call_macro() {
 
     T = felt252
     +Copy<T> = core::felt252Copy
-    impl One: core::num::traits::One<T> = core::felt_252::Felt252One
+    impl One: One<T> = core::felt_252::Felt252One
 
 
     ```
@@ -204,6 +204,42 @@ fn generic_trait_function_call_placeholder() {
     popover = """
     ```cairo
     felt252
+    ```
+    """
+    "#);
+}
+
+#[test]
+fn generic_function_call_multiline_generic_param() {
+    test_transform_plain!(Hover, r#"
+    impl EsImpl1 of Es<u8> {}
+
+    trait Es<T> {}
+
+    fn func<T, +Es<
+    T>>() {}
+
+    fn test() {
+        fun<caret>c::<u8>();
+    }
+    "#, @r#"
+    source_context = """
+        fun<caret>c::<u8>();
+    """
+    highlight = """
+        <sel>func</sel>::<u8>();
+    """
+    popover = """
+    ```cairo
+    hello
+    ```
+    ```cairo
+    fn func<T, +Es<T>>()
+
+    T = u8
+    +Es<T> = hello::EsImpl1
+
+
     ```
     """
     "#);

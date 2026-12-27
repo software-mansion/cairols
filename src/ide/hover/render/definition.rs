@@ -1,19 +1,15 @@
 use cairo_lang_defs::db::DefsGroup;
-use cairo_lang_defs::ids::ImportableId;
+use cairo_lang_defs::ids::{GenericParamId, ImportableId};
 use cairo_lang_defs::plugin::InlineMacroExprPlugin;
 use cairo_lang_doc::db::DocGroup;
 use cairo_lang_doc::documentable_item::DocumentableItemId;
+use cairo_lang_doc::helpers::format_resolver_generic_params;
 use cairo_lang_filesystem::ids::FileId;
 use cairo_lang_semantic::expr::inference::InferenceId;
-use cairo_lang_semantic::items::functions::GenericFunctionId;
 use cairo_lang_semantic::resolve::{ResolvedConcreteItem, ResolverData};
 use cairo_lang_semantic::substitution::SemanticRewriter;
-use cairo_lang_syntax::node::ast::{
-    FunctionDeclaration, GenericParam, OptionWrappedGenericParamList, TerminalIdentifier,
-};
-use cairo_lang_syntax::node::{TypedStablePtr, TypedSyntaxNode};
+use cairo_lang_syntax::node::ast::TerminalIdentifier;
 use cairo_lang_utils::ordered_hash_map::OrderedHashMap;
-use itertools::Itertools;
 
 use crate::ide::format::types::InferredValue;
 use crate::ide::markdown::{RULE, fenced_code_block};
@@ -146,17 +142,7 @@ fn concrete_signature<'db>(
 
             let concrete_func = concrete_func.get_concrete(db);
 
-            let generics = match concrete_func.generic_function {
-                GenericFunctionId::Extern(func) => {
-                    get_generics(func.stable_ptr(db).lookup(db).declaration(db), db)
-                }
-                GenericFunctionId::Free(func) => {
-                    get_generics(func.stable_ptr(db).lookup(db).declaration(db), db)
-                }
-                GenericFunctionId::Impl(impl_id) => {
-                    get_generics(impl_id.function.stable_ptr(db).lookup(db).declaration(db), db)
-                }
-            };
+            let generics = concrete_func.generic_function.generic_params(db).ok()?;
 
             if generics.is_empty() {
                 return None;
@@ -173,10 +159,10 @@ fn concrete_signature<'db>(
                 return None;
             }
 
-            let mut result = generics.into_iter().zip(generic_args_concrete).fold(
+            let mut result = generics.iter().zip(generic_args_concrete).fold(
                 "\n\n".to_string(),
                 |mut acc, (generic, concrete)| {
-                    let left = generic.as_syntax_node().get_text_without_trivia(db).to_string(db);
+                    let left = format_generic_param(db, generic.id());
 
                     let right = InferredValue::try_from_generic_arg_id(concrete)
                         .map(|value| value.format(db, importables))
@@ -197,14 +183,12 @@ fn concrete_signature<'db>(
     }
 }
 
-fn get_generics<'db>(
-    declaration: FunctionDeclaration<'db>,
-    db: &'db AnalysisDatabase,
-) -> Vec<GenericParam<'db>> {
-    match declaration.generic_params(db) {
-        OptionWrappedGenericParamList::Empty(_) => vec![],
-        OptionWrappedGenericParamList::WrappedGenericParamList(list) => {
-            list.generic_params(db).elements(db).collect_vec()
-        }
-    }
+/// Formats a single generic parameter the same way it is formatted in the item signature.
+fn format_generic_param<'db>(db: &'db AnalysisDatabase, param: GenericParamId<'db>) -> String {
+    let formatted = format_resolver_generic_params(db, vec![param]);
+    formatted
+        .strip_prefix('<')
+        .and_then(|formatted| formatted.strip_suffix('>'))
+        .map(ToString::to_string)
+        .unwrap_or(formatted)
 }
