@@ -15,7 +15,7 @@ fn println() {
     highlight = """
         <sel>println</sel>!("The value of x is: {}", x);
     """
-    popover = '''
+    popover = """
     ```cairo
     println
     ```
@@ -29,12 +29,12 @@ fn println() {
     # Examples
     ```cairo
     println!(); // Prints an empty line.
-    println!(\"hello\"); // Prints "hello".
+    println!("hello"); // Prints "hello".
     let world: ByteArray = "world";
-    println!("hello {}", world_ba); // Prints "hello world".
-    println!("hello {world_ba}"); // Prints "hello world".
+    println!("hello {}", world); // Prints "hello world".
+    println!("hello {world}"); // Prints "hello world".
     ```
-    '''
+    """
     "#)
 }
 
